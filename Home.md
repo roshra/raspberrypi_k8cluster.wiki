@@ -39,21 +39,21 @@ I am using a Ubuntu Operating System called Lunar Lobster version 23.04 on all N
 `Created symlink /etc/systemd/system/sshd.service → /lib/systemd/system/ssh.service.`
 `Created symlink /etc/systemd/system/multi-user.target.wants/ssh.service → /lib/systemd/system/ssh.service.`
 * sudo systemctl status ssh
- `ssh.service - OpenBSD Secure Shell server`
-     `Loaded: loaded (/lib/systemd/system/ssh.service; enabled; preset: enabled)`
-    `Drop-In: /etc/systemd/system/ssh.service.d`
-             `└─00-socket.conf`
-     `Active: active (running) since Sun 2023-08-27 00:30:23 IST; 42s ago`
-`TriggeredBy: ● ssh.socket`
-       `Docs: man:sshd(8)`
-             `man:sshd_config(5)`
-   `Main PID: 4196 (sshd)`
-      `Tasks: 1 (limit: 8716)`
-        `CPU: 96ms`
-     `CGroup: /system.slice/ssh.service`
-             `└─4196 "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"`
+> `ssh.service - OpenBSD Secure Shell server`
+>      `Loaded: loaded (/lib/systemd/system/ssh.service; enabled; preset: enabled)`
+>     `Drop-In: /etc/systemd/system/ssh.service.d`
+>              `└─00-socket.conf`
+>      `Active: active (running) since Sun 2023-08-27 00:30:23 IST; 42s ago`
+> `TriggeredBy: ● ssh.socket`
+>        `Docs: man:sshd(8)`
+>              `man:sshd_config(5)`
+>    `Main PID: 4196 (sshd)`
+>       `Tasks: 1 (limit: 8716)`
+>         `CPU: 96ms`
+>      `CGroup: /system.slice/ssh.service`
+>              `└─4196 "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"`
 
-`Aug 27 00:30:23 node1 systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...`
-`Aug 27 00:30:23 node1 sshd[4196]: Server listening on :: port 22.`
-`Aug 27 00:30:23 node1 systemd[1]: Started ssh.service - OpenBSD Secure Shell server.`
+> `Aug 27 00:30:23 node1 systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...`
+> `Aug 27 00:30:23 node1 sshd[4196]: Server listening on :: port 22.`
+> `Aug 27 00:30:23 node1 systemd[1]: Started ssh.service - OpenBSD Secure Shell server.`
 
