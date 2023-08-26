@@ -6,6 +6,7 @@ Welcome to my page where i am building my own Raspberry Pi Cluster for Fun and l
 
 ## Node Hardware 
 ## Operating System
+I am using a Ubuntu Operating System called Lunar Lobster version 23.04 on all Nodes
 ## Cluster Case
 ## Router
 ## HDMI Switch
