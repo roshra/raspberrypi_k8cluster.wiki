@@ -20,10 +20,11 @@ I am using a Ubuntu Operating System called Lunar Lobster version 23.04 on all N
 * user name , password , Node Name Details 
 * Once Operating System is installed then go to Network symbol , top right hand corner and click WiFi to choose your home WiFi 
 
-# SSH into Ubuntu version 23.04
-*sudo apt update 
-*sudo apt install openssh-server
-*systemctl status ssh
+# Enable SSH
+* sudo apt update 
+* sudo apt install openssh-server
+* systemctl status ssh
+
  `ssh.service - OpenBSD Secure Shell server`
      `Loaded: loaded (/lib/systemd/system/ssh.service; enabled; preset: enabled)`
     `Drop-In: /etc/systemd/system/ssh.service.d`
