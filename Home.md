@@ -24,36 +24,37 @@ I am using a Ubuntu Operating System called Lunar Lobster version 23.04 on all N
 * sudo apt update 
 * sudo apt install openssh-server
 * sudo systemctl status ssh
-
-`○ ssh.service - OpenBSD Secure Shell server`
-     `Loaded: loaded (/lib/systemd/system/ssh.service; disabled; preset: enabled)`
-    `Drop-In: /etc/systemd/system/ssh.service.d`
-             `└─00-socket.conf`
-     `Active: inactive (dead)`
-`TriggeredBy: ● ssh.socket`
-       `Docs: man:sshd(8)`
-             `man:sshd_config(5)`
+<pre>○ ssh.service - OpenBSD Secure Shell server
+     Loaded: loaded (/lib/systemd/system/ssh.service; <span style="color:#D7D75F"><b>disabled</b></span>; preset: <span style="color:#26A269"><b>enabled</b></span>)
+    Drop-In: /etc/systemd/system/ssh.service.d
+             └─00-socket.conf
+     Active: inactive (dead)
+TriggeredBy: <span style="color:#26A269"><b>●</b></span> ssh.socket
+       Docs: man:sshd(8)
+             man:sshd_config(5)
+</pre>
 
 * sudo systemctl start ssh 
 * systemctl status ssh
+<pre><span style="color:#26A269"><b>●</b></span> ssh.service - OpenBSD Secure Shell server
+     Loaded: loaded (/lib/systemd/system/ssh.service; <span style="color:#26A269"><b>enabled</b></span>; preset: <span style="color:#26A269"><b>enabled</b></span>)
+    Drop-In: /etc/systemd/system/ssh.service.d
+             └─00-socket.conf
+     Active: <span style="color:#26A269"><b>active (running)</b></span> since Sun 2023-08-27 09:59:09 IST; 2min 57s ago
+TriggeredBy: <span style="color:#26A269"><b>●</b></span> ssh.socket
+       Docs: man:sshd(8)
+             man:sshd_config(5)
+   Main PID: 6226 (sshd)
+      Tasks: 1 (limit: 8692)
+     Memory: 1.5M
+        CPU: 100ms
+     CGroup: /system.slice/ssh.service
+             └─<span style="color:#8A8A8A">6226 &quot;sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups&quot;</span>
 
- `ssh.service - OpenBSD Secure Shell server`
-     `Loaded: loaded (/lib/systemd/system/ssh.service; enabled; preset: enabled)`
-    `Drop-In: /etc/systemd/system/ssh.service.d`
-             `└─00-socket.conf`
-     `Active: active (running) since Sun 2023-08-27 00:30:23 IST; 42s ago`
-`TriggeredBy: ● ssh.socket`
-       `Docs: man:sshd(8)`
-             `man:sshd_config(5)`
-   `Main PID: 4196 (sshd)`
-      `Tasks: 1 (limit: 8716)`
-        `CPU: 96ms`
-     `CGroup: /system.slice/ssh.service`
-             `└─4196 "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"`
-
-`Aug 27 00:30:23 node1 systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...`
-`Aug 27 00:30:23 node1 sshd[4196]: Server listening on :: port 22.`
-`Aug 27 00:30:23 node1 systemd[1]: Started ssh.service - OpenBSD Secure Shell server.`
+Aug 27 09:59:09 node2 systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...
+Aug 27 09:59:09 node2 sshd[6226]: Server listening on :: port 22.
+Aug 27 09:59:09 node2 systemd[1]: Started ssh.service - OpenBSD Secure Shell server.
+</pre>
 
 * sudo systemctl enable ssh 
 <pre>Synchronizing state of ssh.service with SysV service script with /lib/systemd/systemd-sysv-install.
