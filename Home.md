@@ -23,6 +23,18 @@ I am using a Ubuntu Operating System called Lunar Lobster version 23.04 on all N
 # Enable SSH
 * sudo apt update 
 * sudo apt install openssh-server
+* sudo systemctl status ssh
+
+`○ ssh.service - OpenBSD Secure Shell server`
+     `Loaded: loaded (/lib/systemd/system/ssh.service; disabled; preset: enabled)`
+    `Drop-In: /etc/systemd/system/ssh.service.d`
+             `└─00-socket.conf`
+     `Active: inactive (dead)`
+`TriggeredBy: ● ssh.socket`
+       `Docs: man:sshd(8)`
+             `man:sshd_config(5)`
+
+* sudo systemctl start ssh 
 * systemctl status ssh
 
  `ssh.service - OpenBSD Secure Shell server`
@@ -42,3 +54,11 @@ I am using a Ubuntu Operating System called Lunar Lobster version 23.04 on all N
 `Aug 27 00:30:23 node1 systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...`
 `Aug 27 00:30:23 node1 sshd[4196]: Server listening on :: port 22.`
 `Aug 27 00:30:23 node1 systemd[1]: Started ssh.service - OpenBSD Secure Shell server.`
+
+* sudo systemctl enable ssh 
+<pre>Synchronizing state of ssh.service with SysV service script with /lib/systemd/systemd-sysv-install.
+Executing: /lib/systemd/systemd-sysv-install enable ssh
+Created symlink /etc/systemd/system/sshd.service → /lib/systemd/system/ssh.service.
+Created symlink /etc/systemd/system/multi-user.target.wants/ssh.service → /lib/systemd/system/ssh.service.
+</pre>
+
