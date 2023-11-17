@@ -66,7 +66,8 @@ Created symlink /etc/systemd/system/multi-user.target.wants/ssh.service → /lib
 # Generate SSH Keys
 
 ## Issue command ssh-keygen 
-Generating public/private rsa key pair.
+
+<pre>Generating public/private rsa key pair.
 Enter file in which to save the key (/home/demo/.ssh/id_rsa):
 Enter passphrase (empty for no passphrase):
 Enter same passphrase again:
@@ -81,3 +82,4 @@ The key's randomart image is:
 |                 |
 |                 |
 |       +         |
+</pre>
