@@ -83,3 +83,37 @@ The key's randomart image is:
 |                 |
 |       +         |
 </pre>
+
+## Copy SSH keys to all nodes
+<pre>
+node1
+ssh-copy-id [rosh@192.168.0.181](mailto:rosh@192.168.0.181)
+ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
+ssh-copy-id [rosh@192.168.0.183](mailto:rosh@192.168.0.183)
+node2
+ssh-copy-id [rosh@192.168.0.180](mailto:rosh@192.168.0.180)
+ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
+ssh-copy-id [rosh@192.168.0.183](mailto:rosh@192.168.0.183)
+
+node3
+ssh-copy-id [rosh@192.168.0.180](mailto:rosh@192.168.0.180)
+ssh-copy-id [rosh@192.168.0.181](mailto:rosh@192.168.0.181)
+ssh-copy-id [rosh@192.168.0.183](mailto:rosh@192.168.0.183)
+ node4
+ssh-copy-id [rosh@192.168.0.180](mailto:rosh@192.168.0.180)
+ssh-copy-id [rosh@192.168.0.181](mailto:rosh@192.168.0.181)
+ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
+</pre>
+
+# Installing Ansible
+
+## Add Ansible Repository
+Install Ansible on Control Plane Nodes
+<pre> sudo apt-add-repository ppa:ansible/ansible </pre>
+
+Refresh System Packages
+<pre> sudo apt update </pre>
+
+
+Install Ansible Software
+<pre> sudo apt install ansible </pre>
