@@ -109,11 +109,11 @@ ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
 
 ## Add Ansible Repository
 Install Ansible on Control Plane Nodes
-<pre> sudo apt-add-repository ppa:ansible/ansible </pre>
+<pre>sudo apt-add-repository ppa:ansible/ansible </pre>
 
 Refresh System Packages
-<pre> sudo apt update </pre>
+<pre>sudo apt update </pre>
 
 
 Install Ansible Software
-<pre> sudo apt install ansible </pre>
+<pre>sudo apt install ansible </pre>
