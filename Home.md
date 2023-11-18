@@ -115,3 +115,66 @@ ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
 
 ## Install Ansible Software
 <pre>sudo apt install ansible</pre>
+
+## Setting up Inventory file 
+Set up the inventory file that contains information about the hosts that you are going to manage with Ansible on Control Plane node
+
+### Edit contents of /etc/ansible/hosts on Control Plane node
+Group Name = Servers has three Servers in it namely node1, node2 and node3 
+[all:vars]= subgroup ensures all hosts uses /usr/bin/python3  
+<pre>
+cat /etc/ansible/hosts
+[server]
+192.168.0.181
+192.168.0.182
+192.168.0.183 [all:vars]
+ansible_python_interpreter=/usr/bin/python3
+</pre>
+
+### Ansible requires the locale encoding to be UTF-8; Detected ISO8859-1
+<pre>
+rosh@node1:~$ sudo ansible-inventory --list -y
+ERROR: Ansible requires the locale encoding to be UTF-8; Detected ISO8859-1.
+</pre>
+
+### export LC_ALL="en_US.UTF-8"
+vim to all three locations and add this line: export LC_ALL="en_US.UTF-8"
+<pre>
+sudo vim ~/.bashrc
+sudo vim ~/.profile
+sudo vim /etc/environment
+source ~/.bashrc
+source ~/.profile
+</pre>
+
+### Check Ansible Inventory on Control Plane node
+rosh@node1:~$ sudo ansible-inventory --list -y
+<pre>
+all:
+  children:
+    server:
+      hosts:
+        192.168.0.181:
+          ansible_python_interpreter: /usr/bin/python3
+        192.168.0.182:
+          ansible_python_interpreter: /usr/bin/python3
+        192.168.0.183:
+          ansible_python_interpreter: /usr/bin/python3
+</pre>
+
+### Testing Connection to nodes on Control Plane node
+<pre>
+
+192.168.0.183 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+192.168.0.181 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+192.168.0.182 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+</pre>
