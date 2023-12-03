@@ -179,6 +179,9 @@ all:
 }
 </pre>
 
+# Install showmount on all Nodes
+<pre> sudo apt-get update; sudo apt-get install nfs-common </pre> 
+
 # References
 <pre>
 [building-a-raspberry-pi-kubernetes-cluster-on-ubuntu-20-04-using-kubeadm-and-containerd-as-the-runtime](https://pixelrobots.co.uk/2021/03/building-a-raspberry-pi-kubernetes-cluster-on-ubuntu-20-04-using-kubeadm-and-containerd-as-the-runtime/)
