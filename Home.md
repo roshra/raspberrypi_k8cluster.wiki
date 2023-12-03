@@ -180,7 +180,10 @@ all:
 </pre>
 
 # Install showmount on all Nodes
-<pre> sudo apt-get update; sudo apt-get install nfs-common </pre> 
+<pre> 
+sudo apt-get update 
+sudo apt-get install nfs-common 
+</pre> 
 
 # References
 <pre>
