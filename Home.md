@@ -204,7 +204,6 @@ sudo apt-get install nfs-common
 We will create user rosh on all servers 
 
 ## Create ansible play in file kubecluster/initial.yml
-
 <pre>
 ---
 - hosts: all
@@ -223,12 +222,10 @@ We will create user rosh on all servers
       authorized_key: user=rosh key="{{item}}"
       with_file:
         - ~/.ssh/id_rsa.pub
-
 </pre>
 
-## Run Ansible playbook , the password would be rain
+## Run Ansible playbook 
 ansible-playbook -i /etc/ansible/hosts kubecluster/initial.yml --ask-become-pass 
-
 <pre>
 BECOME password:
 
@@ -268,9 +265,6 @@ node2                      : ok=4    changed=0    unreachable=0    failed=0    s
 node3                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
 node4                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
 node5                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
-
-
-
 </pre>
 
 
