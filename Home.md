@@ -84,25 +84,14 @@ The key's randomart image is:
 |       +         |
 </pre>
 
-## Copy SSH keys to all nodes
+## Copy SSH keys to all nodes from node1 
 <pre>
 node1
-ssh-copy-id [rosh@192.168.0.181](mailto:rosh@192.168.0.181)
-ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
-ssh-copy-id [rosh@192.168.0.183](mailto:rosh@192.168.0.183)
-node2
-ssh-copy-id [rosh@192.168.0.180](mailto:rosh@192.168.0.180)
-ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
-ssh-copy-id [rosh@192.168.0.183](mailto:rosh@192.168.0.183)
-
-node3
-ssh-copy-id [rosh@192.168.0.180](mailto:rosh@192.168.0.180)
-ssh-copy-id [rosh@192.168.0.181](mailto:rosh@192.168.0.181)
-ssh-copy-id [rosh@192.168.0.183](mailto:rosh@192.168.0.183)
- node4
-ssh-copy-id [rosh@192.168.0.180](mailto:rosh@192.168.0.180)
-ssh-copy-id [rosh@192.168.0.181](mailto:rosh@192.168.0.181)
-ssh-copy-id [rosh@192.168.0.182](mailto:rosh@192.168.0.182)
+ssh-copy-id rosh@192.168.0.181
+ssh-copy-id rosh@192.168.0.182
+ssh-copy-id rosh@192.168.0.183
+ssh-copy-id rosh@192.168.0.184
+ssh-copy-id rosh@192.168.0.185
 </pre>
 
 # Installing Ansible
@@ -124,10 +113,14 @@ Group Name = Servers has three Servers in it namely node1, node2 and node3
 [all:vars]= subgroup ensures all hosts uses /usr/bin/python3  
 <pre>
 cat /etc/ansible/hosts
-[server]
-192.168.0.181
-192.168.0.182
-192.168.0.183 [all:vars]
+[servers]
+node1 ansible_host=192.168.0.181
+node2 ansible_host=192.168.0.182
+node3 ansible_host=192.168.0.183
+node4 ansible_host=192.168.0.184
+node5 ansible_host=192.168.0.185
+
+[all:vars]
 ansible_python_interpreter=/usr/bin/python3
 </pre>
 
@@ -150,33 +143,55 @@ source ~/.profile
 ### Check Ansible Inventory on Control Plane node
 rosh@node1:~$ sudo ansible-inventory --list -y
 <pre>
+
 all:
   children:
-    server:
+    servers:
       hosts:
-        192.168.0.181:
+        node1:
+          ansible_host: 192.168.0.181
           ansible_python_interpreter: /usr/bin/python3
-        192.168.0.182:
+        node2:
+          ansible_host: 192.168.0.182
           ansible_python_interpreter: /usr/bin/python3
-        192.168.0.183:
+        node3:
+          ansible_host: 192.168.0.183
           ansible_python_interpreter: /usr/bin/python3
+        node4:
+          ansible_host: 192.168.0.184
+          ansible_python_interpreter: /usr/bin/python3
+        node5:
+          ansible_host: 192.168.0.185
+          ansible_python_interpreter: /usr/bin/python3
+
 </pre>
 
 ### Testing Connection to nodes on Control Plane node
+ansible all -m ping -u rosh
+
 <pre>
 
-192.168.0.183 | SUCCESS => {
+node4 | SUCCESS => {
     "changed": false,
     "ping": "pong"
 }
-192.168.0.181 | SUCCESS => {
+node3 | SUCCESS => {
     "changed": false,
     "ping": "pong"
 }
-192.168.0.182 | SUCCESS => {
+node1 | SUCCESS => {
     "changed": false,
     "ping": "pong"
 }
+node5 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+node2 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+
 </pre>
 
 # Install showmount on all Nodes
@@ -184,6 +199,79 @@ all:
 sudo apt-get update 
 sudo apt-get install nfs-common 
 </pre> 
+
+# Create Non Root User on all Remote Servers
+We will create user rosh on all servers 
+
+## Create ansible play in file kubecluster/initial.yml
+
+<pre>
+---
+- hosts: all
+  become: yes
+  tasks: 
+    - name: create 'ubuntu' user
+      user: name=ubuntu append=yes state=present createhome=yes shell=/bin/bash 
+
+    - name: allow 'ubuntu' to have passwordless sudo 
+      lineinlife:
+        dest: /etc/sudoers
+        line: 'ubuntu ALL=(ALL) NOPASSWD: ALL'
+        validate: 'visudo -cf %s'
+        
+    - name: set up authorization key for ubuntu user 
+      authorization_key: user=ubuntu key="{{item}}"
+      with_file:
+        - ~/.ssh/id_rsa.pub  
+</pre>
+
+## Run Ansible playbook , the password would be rain
+ansible-playbook -i /etc/ansible/hosts kubecluster/initial.yml --ask-become-pass 
+
+<pre>
+BECOME password:
+
+PLAY [all] *************************************************************************************************************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************************************************************************
+ok: [node4]
+ok: [node5]
+ok: [node3]
+ok: [node1]
+ok: [node2]
+
+TASK [create 'rosh' user] **********************************************************************************************************************************************************************
+ok: [node4]
+ok: [node5]
+ok: [node1]
+ok: [node2]
+ok: [node3]
+
+TASK [allow 'rosh' to have passwordless sudo] **************************************************************************************************************************************************
+ok: [node4]
+ok: [node5]
+ok: [node3]
+ok: [node2]
+ok: [node1]
+
+TASK [set up authorization key for 'rosh' user] ************************************************************************************************************************************************
+ok: [node5] => (item=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCb7RBop8lZf0HCVQ/HBC6gdK0SeK3AGtJk4cdUEDXPKW7rSLx1Lv2u5yuC166OszJqzGgtsyKz8vbXrCYvXLhD5XfrANkI9JQjAG/qPNFiL65xu6AkbsOADD59Gz9+tGt5YDhRWRiU16CRa83TXKspR5vqhdVMTR+5n/AL0yDwomuRfpdMyHnw76lJuOAEpEKamGvu8RU5Qcb08hubGWUaiHFkhJLYW/Yjp8LEOhzK4AIvT1wwr5StyTCnQlSjOkna4zriOK37SCR3u4KPHXei0cNKTbkBgfXTt0TGAhRi7nW67euGCwiQhhkBZQxmhlciWT+kQFmQuFPkCr3Vf02FgCmEW2zt75goYPwSrkIgcyu5YrC1YEzan+U1G2aVVWZqGh2NyXy3sD45YtNz0pXt+TMTzKyWMfIgMT9Lpd4PsLeQlmgjLvnp6s6unk1XbLLpA5IDTBK8RHlNarL8bgP/+5SrzZ6qi9spd2U6TzuigtaHqAzqiROQ2PyXxCsOX+8= rosh@node1)
+ok: [node4] => (item=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCb7RBop8lZf0HCVQ/HBC6gdK0SeK3AGtJk4cdUEDXPKW7rSLx1Lv2u5yuC166OszJqzGgtsyKz8vbXrCYvXLhD5XfrANkI9JQjAG/qPNFiL65xu6AkbsOADD59Gz9+tGt5YDhRWRiU16CRa83TXKspR5vqhdVMTR+5n/AL0yDwomuRfpdMyHnw76lJuOAEpEKamGvu8RU5Qcb08hubGWUaiHFkhJLYW/Yjp8LEOhzK4AIvT1wwr5StyTCnQlSjOkna4zriOK37SCR3u4KPHXei0cNKTbkBgfXTt0TGAhRi7nW67euGCwiQhhkBZQxmhlciWT+kQFmQuFPkCr3Vf02FgCmEW2zt75goYPwSrkIgcyu5YrC1YEzan+U1G2aVVWZqGh2NyXy3sD45YtNz0pXt+TMTzKyWMfIgMT9Lpd4PsLeQlmgjLvnp6s6unk1XbLLpA5IDTBK8RHlNarL8bgP/+5SrzZ6qi9spd2U6TzuigtaHqAzqiROQ2PyXxCsOX+8= rosh@node1)
+ok: [node1] => (item=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCb7RBop8lZf0HCVQ/HBC6gdK0SeK3AGtJk4cdUEDXPKW7rSLx1Lv2u5yuC166OszJqzGgtsyKz8vbXrCYvXLhD5XfrANkI9JQjAG/qPNFiL65xu6AkbsOADD59Gz9+tGt5YDhRWRiU16CRa83TXKspR5vqhdVMTR+5n/AL0yDwomuRfpdMyHnw76lJuOAEpEKamGvu8RU5Qcb08hubGWUaiHFkhJLYW/Yjp8LEOhzK4AIvT1wwr5StyTCnQlSjOkna4zriOK37SCR3u4KPHXei0cNKTbkBgfXTt0TGAhRi7nW67euGCwiQhhkBZQxmhlciWT+kQFmQuFPkCr3Vf02FgCmEW2zt75goYPwSrkIgcyu5YrC1YEzan+U1G2aVVWZqGh2NyXy3sD45YtNz0pXt+TMTzKyWMfIgMT9Lpd4PsLeQlmgjLvnp6s6unk1XbLLpA5IDTBK8RHlNarL8bgP/+5SrzZ6qi9spd2U6TzuigtaHqAzqiROQ2PyXxCsOX+8= rosh@node1)
+ok: [node3] => (item=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCb7RBop8lZf0HCVQ/HBC6gdK0SeK3AGtJk4cdUEDXPKW7rSLx1Lv2u5yuC166OszJqzGgtsyKz8vbXrCYvXLhD5XfrANkI9JQjAG/qPNFiL65xu6AkbsOADD59Gz9+tGt5YDhRWRiU16CRa83TXKspR5vqhdVMTR+5n/AL0yDwomuRfpdMyHnw76lJuOAEpEKamGvu8RU5Qcb08hubGWUaiHFkhJLYW/Yjp8LEOhzK4AIvT1wwr5StyTCnQlSjOkna4zriOK37SCR3u4KPHXei0cNKTbkBgfXTt0TGAhRi7nW67euGCwiQhhkBZQxmhlciWT+kQFmQuFPkCr3Vf02FgCmEW2zt75goYPwSrkIgcyu5YrC1YEzan+U1G2aVVWZqGh2NyXy3sD45YtNz0pXt+TMTzKyWMfIgMT9Lpd4PsLeQlmgjLvnp6s6unk1XbLLpA5IDTBK8RHlNarL8bgP/+5SrzZ6qi9spd2U6TzuigtaHqAzqiROQ2PyXxCsOX+8= rosh@node1)
+ok: [node2] => (item=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCb7RBop8lZf0HCVQ/HBC6gdK0SeK3AGtJk4cdUEDXPKW7rSLx1Lv2u5yuC166OszJqzGgtsyKz8vbXrCYvXLhD5XfrANkI9JQjAG/qPNFiL65xu6AkbsOADD59Gz9+tGt5YDhRWRiU16CRa83TXKspR5vqhdVMTR+5n/AL0yDwomuRfpdMyHnw76lJuOAEpEKamGvu8RU5Qcb08hubGWUaiHFkhJLYW/Yjp8LEOhzK4AIvT1wwr5StyTCnQlSjOkna4zriOK37SCR3u4KPHXei0cNKTbkBgfXTt0TGAhRi7nW67euGCwiQhhkBZQxmhlciWT+kQFmQuFPkCr3Vf02FgCmEW2zt75goYPwSrkIgcyu5YrC1YEzan+U1G2aVVWZqGh2NyXy3sD45YtNz0pXt+TMTzKyWMfIgMT9Lpd4PsLeQlmgjLvnp6s6unk1XbLLpA5IDTBK8RHlNarL8bgP/+5SrzZ6qi9spd2U6TzuigtaHqAzqiROQ2PyXxCsOX+8= rosh@node1)
+
+PLAY RECAP *************************************************************************************************************************************************************************************
+node1                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node2                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node3                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node4                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node5                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+
+</pre>
+
 
 # References
 <pre>
