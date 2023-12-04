@@ -209,20 +209,21 @@ We will create user rosh on all servers
 ---
 - hosts: all
   become: yes
-  tasks: 
-    - name: create 'ubuntu' user
-      user: name=ubuntu append=yes state=present createhome=yes shell=/bin/bash 
+  tasks:
+    - name: create 'rosh' user
+      user: name=rosh groups=sudo append=yes state=present createhome=yes shell=/bin/bash
 
-    - name: allow 'ubuntu' to have passwordless sudo 
-      lineinlife:
+    - name: allow 'rosh' to have passwordless sudo
+      lineinfile:
         dest: /etc/sudoers
-        line: 'ubuntu ALL=(ALL) NOPASSWD: ALL'
+        line: 'rosh ALL=(ALL) NOPASSWD: ALL'
         validate: 'visudo -cf %s'
-        
-    - name: set up authorization key for ubuntu user 
-      authorization_key: user=ubuntu key="{{item}}"
+
+    - name: set up authorization key for 'rosh' user
+      authorized_key: user=rosh key="{{item}}"
       with_file:
-        - ~/.ssh/id_rsa.pub  
+        - ~/.ssh/id_rsa.pub
+
 </pre>
 
 ## Run Ansible playbook , the password would be rain
