@@ -141,7 +141,7 @@ source ~/.profile
 </pre>
 
 ### Check Ansible Inventory on Control Plane node
-rosh@node1:~$ sudo ansible-inventory --list -y
+sudo ansible-inventory --list -y
 <pre>
 
 all:
