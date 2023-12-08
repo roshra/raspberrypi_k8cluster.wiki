@@ -112,16 +112,18 @@ Set up the inventory file that contains information about the hosts that you are
 Group Name = Servers has three Servers in it namely node1, node2 and node3 
 [all:vars]= subgroup ensures all hosts uses /usr/bin/python3  
 <pre>
-cat /etc/ansible/hosts
+Edit the file 
+/etc/ansible/hosts
 [servers]
-node1 ansible_host=192.168.0.181
-node2 ansible_host=192.168.0.182
-node3 ansible_host=192.168.0.183
-node4 ansible_host=192.168.0.184
-node5 ansible_host=192.168.0.185
+node2 ansible_host=192.168.0.181
+node3 ansible_host=192.168.0.182
+node4 ansible_host=192.168.0.183
+node5 ansible_host=192.168.0.184
+node6 ansible_host=192.168.0.185
 
 [all:vars]
 ansible_python_interpreter=/usr/bin/python3
+
 </pre>
 
 ### Ansible requires the locale encoding to be UTF-8; Detected ISO8859-1
@@ -203,7 +205,7 @@ sudo apt-get install nfs-common
 # Create Non Root User on all Remote Servers
 We will create user rosh on all servers 
 
-## Create ansible play in file kubecluster/initial.yml
+## Create ansible play in file kube-cluster/initial.yml
 <pre>
 ---
 - hosts: all
@@ -225,7 +227,7 @@ We will create user rosh on all servers
 </pre>
 
 ## Run Ansible playbook 
-ansible-playbook -i /etc/ansible/hosts kubecluster/initial.yml --ask-become-pass 
+ansible-playbook -i /etc/ansible/hosts kube-cluster/initial.yml --ask-become-pass 
 <pre>
 BECOME password:
 
@@ -267,7 +269,30 @@ node4                      : ok=4    changed=0    unreachable=0    failed=0    s
 node5                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
 </pre>
 
+# Installing Kubernetes dependencies 
+Installs the following components 
+Docker - Container runtime , its component that runs container 
+kubeadm - a CLI tool that will install and configure various components of kubernetes cluster 
+kubelet - Runs on all nodes and is a system service/program that handels node level operations 
+kubectl - Its a commandline tool that issues commands to cluster using API Server 
 
+## Setting up workspace directory & Ansible directory file 
+
+### Create hosts file 
+mkdir kube-cluster
+vim /kube-cluster/hosts
+<pre>
+[masters]
+master1 ansible_host=192.168.0.181 ansible_user=rosh
+master2 ansible_host=192.168.0.182 ansible_user=rosh
+master3 ansible_host=192.168.0.183 ansible_user=rosh
+
+
+[worker]
+worker1 ansible_host=192.168.0.184 ansible_user=rosh
+worker2 ansible_host=192.168.0.185 ansible_user=rosh
+</pre>
+ 
 # References
 <pre>
 [building-a-raspberry-pi-kubernetes-cluster-on-ubuntu-20-04-using-kubeadm-and-containerd-as-the-runtime](https://pixelrobots.co.uk/2021/03/building-a-raspberry-pi-kubernetes-cluster-on-ubuntu-20-04-using-kubeadm-and-containerd-as-the-runtime/)
