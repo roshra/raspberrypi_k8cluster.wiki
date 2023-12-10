@@ -120,3 +120,6 @@ control3 | SUCCESS => {
 `ansible all -a "sudo swapoff -a" -u rosh`
 
 `ansible all -a "sudo sed -i '/ swap / s/^/#/' /etc/fstab" -u rosh`
+
+# Create IPV4 bridge on all nodes
+
