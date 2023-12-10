@@ -20,4 +20,5 @@ UBUNTU_CODENAME=jammy
 
 # Disable Swap on all Nodes
 `ansible all -a "sudo swapoff -a" -u rosh`
+
 `ansible all -a "sudo sed -i '/ swap / s/^/#/' /etc/fstab" -u rosh`
